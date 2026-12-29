@@ -7,7 +7,16 @@ android {
         applicationId 'com.xeno.realisticengine'
         minSdk 23
         targetSdk 35
-        versionCode 1
-        versionName '0.3.0'
+        versionCode 2
+        versionName '0.4.0-filament-foundation'
     }
+}
+
+dependencies {
+    // Open-source real-time physically based renderer for Android.
+    implementation 'com.google.android.filament:filament-android:1.82.0'
+    // glTF / GLB asset loading for Filament.
+    implementation 'com.google.android.filament:gltfio-android:1.82.0'
+    // Kotlin math and texture/container utilities used by Filament glTF tools.
+    implementation 'com.google.android.filament:filament-utils-android:1.82.0'
 }
