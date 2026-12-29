@@ -1,0 +1,35 @@
+{
+  "scene": "xeno-realistic-engine-showcase",
+  "version": "0.3-character-scene",
+  "characters": [
+    {
+      "id": "female_character_a",
+      "displayName": "Female Character A",
+      "position": [3.35, 0.0, 2.6],
+      "appearance": { "outfitColor": [0.10, 0.36, 0.78], "hairColor": [0.12, 0.08, 0.05] },
+      "assetStatus": "procedural GLES2 proxy; replace with rigged glTF/GLB model",
+      "targetFormat": "glTF 2.0 GLB",
+      "targetFeatures": ["skinned mesh", "PBR materials", "normal map", "roughness map", "metallic map", "idle/walk animations"]
+    },
+    {
+      "id": "female_character_b",
+      "displayName": "Female Character B",
+      "position": [4.65, 0.0, 2.6],
+      "appearance": { "outfitColor": [0.82, 0.24, 0.42], "hairColor": [0.22, 0.12, 0.06] },
+      "assetStatus": "procedural GLES2 proxy; replace with rigged glTF/GLB model",
+      "targetFormat": "glTF 2.0 GLB",
+      "targetFeatures": ["skinned mesh", "PBR materials", "normal map", "roughness map", "metallic map", "idle/walk animations"]
+    }
+  ],
+  "vehicle": {
+    "id": "sports_car_demo",
+    "position": [-0.2, 0.0, 3.5],
+    "assetStatus": "procedural box-based placeholder",
+    "targetFormat": "glTF 2.0 GLB",
+    "targetFeatures": ["body mesh", "glass material", "wheel meshes", "normal map", "roughness map", "metallic map", "wheel rotation"]
+  },
+  "renderingRoadmap": {
+    "current": ["GLES2 color shader", "depth test", "procedural geometry", "touch orbit camera"],
+    "planned": ["GLES3 renderer", "glTF mesh and skinning loader", "texture sampler", "tangent-space normal mapping", "PBR metallic-roughness shader", "shadow-map framebuffer", "animated directional light", "character animation", "vehicle physics"]
+  }
+}
