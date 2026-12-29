@@ -22,3 +22,11 @@ This commit adds Google's open-source Filament Android runtime, glTF loader, and
 
 ## Mobile target
 Aim for scalable settings (low/medium/high), not a promise of desktop/GTA-level visuals. High-resolution textures, real-time shadows and complex characters can exceed mobile GPU/thermal/memory limits; profile on device and reduce quality where needed.
+
+## Renderer integration update
+The Android launcher now creates a Filament surface and uses Filament Engine/Renderer/Scene/View/Camera, a skybox, directional sun light with shadow casting enabled, and gltfio AssetLoader/ResourceLoader for packed GLB files. The render loop is driven by Choreographer and pauses/resumes with the Activity.
+
+Expected optional model path: `android-app/src/main/assets/models/city_demo.glb`.
+That demo GLB is not included yet, so at this stage the renderer displays the skybox/light setup but no city mesh. The old GLES2 procedural renderer is no longer the launcher screen. Existing OBJ placeholders are not automatically converted or loaded by Filament.
+
+**Build status:** GitHub source commits have been made, but no Gradle APK build or on-device validation has yet been run. Treat this as integration-in-progress, not a verified working release.
