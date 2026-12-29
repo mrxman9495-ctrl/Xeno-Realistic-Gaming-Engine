@@ -1,7 +1,7 @@
-// XENO Realistic Gaming Engine v0.2 demo (C++ core).
+// XENO Realistic Gaming Engine v0.3 demo (C++ core).
 // Loads a .xscene scene file (default scenes/demo.xscene), simulates
-// 2 seconds of physics at 60 Hz, renders one frame (shadows +
-// reflections + anti-aliasing) to a PPM and prints entity state.
+// 2 seconds of physics at 60 Hz, renders one frame (soft shadows + GGX PBR +
+// procedural textures + reflections + anti-aliasing) to a PPM and prints entity state.
 // Usage: xeno_engine_demo [scene.xscene] [output.ppm]
 // Prototype, NOT photorealistic, NOT a playable game. See README.md.
 #include <cstdio>
@@ -11,7 +11,7 @@
 
 int main(int argc, char** argv) {
     std::string scenePath = argc > 1 ? argv[1] : "scenes/demo.xscene";
-    std::string outPath = argc > 2 ? argv[2] : "xeno_v02_frame.ppm";
+    std::string outPath = argc > 2 ? argv[2] : "xeno_v03_frame.ppm";
 
     xeno::Engine engine;
     if (!engine.init()) return 1;
@@ -43,7 +43,7 @@ int main(int argc, char** argv) {
         std::printf("[XENO] WARNING: could not write frame file\n");
 
     engine.shutdown();
-    std::printf("[XENO] v0.2 demo done, scene '%s', %.2fs simulated.\n",
+    std::printf("[XENO] v0.3 demo done, scene '%s', %.2fs simulated.\n",
                 sceneName.c_str(), engine.timeSeconds);
     return 0;
 }

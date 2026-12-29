@@ -1,6 +1,6 @@
 #pragma once
 // Scene file format (.xscene, JSON) shared by the Java editor and the
-// C++ core - v0.2. Dependency-free mini JSON parser (objects, arrays,
+// C++ core - v0.3 (shape/texture). Dependency-free mini JSON parser (objects, arrays,
 // strings, numbers, booleans, null) so the core stays self-contained.
 // Format spec: docs/SCENE-FORMAT.md
 #include <cstdio>
@@ -166,6 +166,18 @@ inline bool loadSceneFile(const std::string& path, Scene& scene, Renderer& rende
         if (const Json* v = ej.find("gravity")) e.useGravity = v->flag(false);
         if (const Json* v = ej.find("static")) e.isStatic = v->flag(false);
         e.velocity = jsonVec3(ej.find("velocity"), {0, 0, 0});
+        if (const Json* v = ej.find("shape"))
+            if (v->str == "box") e.shape = Shape::Box;
+        e.halfExtents = jsonVec3(ej.find("halfExtents"), e.halfExtents);
+        if (const Json* v = ej.find("texture")) {
+            if (v->str == "brick") e.material.texture = TEX_BRICK;
+            else if (v->str == "asphalt") e.material.texture = TEX_ASPHALT;
+            else if (v->str == "concrete") e.material.texture = TEX_CONCRETE;
+            else if (v->str == "grass") e.material.texture = TEX_GRASS;
+            else if (v->str == "plaster") e.material.texture = TEX_PLASTER;
+            else if (v->str == "road") e.material.texture = TEX_ROAD;
+            else if (v->str == "facade") e.material.texture = TEX_FACADE;
+        }
     }
     std::printf("[XENO] loaded scene '%s' (%zu entities) from %s\n",
                 sceneName.c_str(), scene.entities().size(), path.c_str());

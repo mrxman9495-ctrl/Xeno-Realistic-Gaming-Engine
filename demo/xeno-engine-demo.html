@@ -1,0 +1,174 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>XENO ENGINE v0.3 — Realistic 3D Demo</title><style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,'Noto Sans Bengali',sans-serif;background:#79b6dd;color:#fff}
+canvas{display:block;touch-action:none;width:100%;height:100%}
+.top{position:absolute;top:0;left:0;right:0;padding:14px;text-align:center;pointer-events:none;text-shadow:0 2px 12px #0009}
+.top h1{margin:0;font-size:clamp(22px,6vw,40px);letter-spacing:.14em}.top p{margin:4px 0;color:#ffe1a8;font-weight:700}
+.badge{display:inline-block;padding:4px 12px;border:1px solid #ffffff66;border-radius:999px;background:#0008;font-size:12px}
+.panel{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;width:min(640px,94vw);background:#08131bd9;border:1px solid #ffffff2e;border-radius:20px;padding:12px;text-align:center}
+button{border:1px solid #ffffff35;background:#ffffff14;color:#fff;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:700;margin:3px}
+button.active{background:#f5b942;color:#201304}#hint{color:#cfe3ef;font-size:13px;margin-top:7px}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="top"><h1>XENO ENGINE v0.3</h1><p>PBR • Soft Shadow • Procedural Texture</p>
+<span class="badge">Realistic 3D prototype • GTA photorealistic না এখনো</span></div>
+<div class="panel">
+<button data-v="front">সামনে</button><button data-v="back">পিছনে</button>
+<button data-v="side">পাশে</button><button data-v="top">উপরে</button>
+<button id="spin" class="active">ঘুরছে</button>
+<div id="hint">আঙুল টেনে ঘোরাও • দুই আঙুলে zoom</div></div>
+<script>
+const cv=document.getElementById('c'),gl=cv.getContext('webgl2');
+if(!gl){document.getElementById('hint').textContent='WebGL2 লাগবে';throw 0}
+const vs=`#version 300 es
+layout(location=0) in vec2 p;out vec2 uv;void main(){uv=p;gl_Position=vec4(p,0,1);}`;
+const fs=`#version 300 es
+precision highp float;in vec2 uv;out vec4 O;
+uniform vec2 res;uniform float yaw,pitch,dist,time;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*noise(p);p*=2.03;a*=.5;}return s;}
+// material ids: 1 brick 2 facade 3 road 4 concrete 5 grass 6 plaster 7 metal 8 paint 9 glow
+vec2 boxSDF(vec3 p,vec3 c,vec3 h,float m){vec3 d=abs(p-c)-h;
+ return vec2(length(max(d,0.))+min(max(d.x,max(d.y,d.z)),0.),m);}
+vec2 sphSDF(vec3 p,vec3 c,float r,float m){return vec2(length(p-c)-r,m);}
+vec2 scene(vec3 p){
+ vec2 r=vec2(p.y, abs(p.x)<3.2?3.:(abs(p.x)<4.6?4.:5.));
+ vec2 b;
+ b=boxSDF(p,vec3(-6.2,3,-4),vec3(2.2,3,2.5),1.); if(b.x<r.x)r=b;
+ b=boxSDF(p,vec3(-6.6,4.2,-10),vec3(2.6,4.2,3),2.); if(b.x<r.x)r=b;
+ b=boxSDF(p,vec3(6.2,3.6,-5),vec3(2.2,3.6,2.8),2.); if(b.x<r.x)r=b;
+ b=boxSDF(p,vec3(6.8,2.6,-11),vec3(2.8,2.6,3),2.); if(b.x<r.x)r=b;
+ b=boxSDF(p,vec3(-5.4,1.1,1.5),vec3(1.6,1.1,1.8),6.); if(b.x<r.x)r=b;
+ b=boxSDF(p,vec3(5.4,1.1,.5),vec3(1.6,1.1,1.8),6.); if(b.x<r.x)r=b;
+ b=sphSDF(p,vec3(-1.4,.55,0),.55,8.); if(b.x<r.x)r=b;
+ b=sphSDF(p,vec3(0,.7,-.4),.7,7.); if(b.x<r.x)r=b;
+ b=sphSDF(p,vec3(1.8,.5,-1.4),.5,7.); if(b.x<r.x)r=b;
+ b=sphSDF(p,vec3(-2.4,.4,-1),.4,9.); if(b.x<r.x)r=b;
+ return r;}
+vec3 calcN(vec3 p){vec2 e=vec2(.0015,0);
+ return normalize(vec3(scene(p+e.xyy).x-scene(p-e.xyy).x,
+  scene(p+e.yxy).x-scene(p-e.yxy).x,scene(p+e.yyx).x-scene(p-e.yyx).x));}
+float softShadow(vec3 ro,vec3 rd){float res=1.,t=.05;
+ for(int i=0;i<40;i++){float h=scene(ro+rd*t).x;
+  res=min(res,14.*h/t);t+=clamp(h,.03,.4);if(res<.01||t>40.)break;}
+ return clamp(res,0.,1.);}
+vec3 sky(vec3 d,vec3 sun){
+ float t=clamp(d.y*.5+.5,0.,1.);
+ vec3 c=mix(vec3(.62,.72,.86),vec3(.16,.36,.72),pow(t,.7));
+ float s=max(dot(d,sun),0.);
+ c+=vec3(1,.95,.88)*(pow(s,1200.)*6.+pow(s,24.)*.35+pow(s,4.)*.1);
+ if(d.y>.02){vec2 cp=d.xz/(d.y+.25);
+  float cl=fbm(cp*1.6+7.);float cov=clamp((cl-.52)*3.2,0.,1.)*clamp(d.y*3.,0.,1.);
+  c=mix(c,vec3(1.05,1.03,1.)*(.55+.5*cl),cov*.85);}
+ return c;}
+void surf(float m,vec3 p,vec3 n,out vec3 alb,out float rough,out float metal){
+ alb=vec3(.8);rough=.85;metal=0.;
+ vec2 q=abs(n.y)>.7?p.xz:(abs(n.x)>abs(n.z)?p.zy:p.xy);
+ if(m<1.5){ // brick
+  float row=floor(q.y/.22);vec2 g=vec2(q.x+mod(row,2.)*.275,q.y);
+  vec2 f=vec2(fract(g.x/.55),fract(g.y/.22));
+  float mort=step(f.x,.06)+step(.97,f.x)+step(f.y,.14);mort=min(mort,1.);
+  float tone=.75+.45*hash(vec2(floor(g.x/.55),row));
+  alb=mix(vec3(.42,.16,.11)*tone*(.8+.4*fbm(q*14.)),vec3(.45,.43,.4),mort);rough=.92;}
+ else if(m<2.5){ // facade + windows
+  float base=(.82+.18*fbm(q*8.))*(.72+.38*fbm(vec2(q.x*.9+4.,q.y*2.2)));
+  alb=vec3(base)*vec3(.96,.90,.82);rough=.85;
+  vec2 f=vec2(fract(q.x/1.35),fract(q.y/1.65));
+  if(q.y>.9&&f.x>.24&&f.x<.82&&f.y>.26&&f.y<.86)alb=vec3(.55);
+  if(q.y>.9&&f.x>.28&&f.x<.78&&f.y>.30&&f.y<.82){
+   float lit=hash(vec2(floor(q.x/1.35),floor(q.y/1.65)));
+   alb=lit>.82?vec3(.55,.38,.16):vec3(.12,.18,.26)+.1*fbm(q*vec2(20,3));rough=.12;}}
+ else if(m<3.5){float g=fbm(p.xz*22.);float base=.055+.05*g;
+  alb=vec3(base,base,base*1.08);rough=.94;
+  float dash=step(mod(p.z,3.),1.6)*step(abs(p.x),.09);
+  float edge=step(abs(abs(p.x)-2.9),.07);
+  alb=mix(alb,vec3(.75,.72,.62),max(dash,edge)*.9);}
+ else if(m<4.5){float base=(.34+.18*fbm(p.xz*6.))*(.75+.35*fbm(p.xz*1.4+9.));
+  alb=vec3(base);rough=.9;}
+ else if(m<5.5){float g=fbm(p.xz*18.);alb=vec3(.05+.05*g,.16+.16*g,.04+.04*g);rough=1.;}
+ else if(m<6.5){float base=(.82+.18*fbm(q*8.))*(.72+.38*fbm(vec2(q.x*.9+4.,q.y*2.2)));
+  alb=vec3(base)*mix(vec3(.95,.72,.5),vec3(.6,.82,.66),step(0.,p.x));rough=.82;}
+ else if(m<7.5){alb=p.x<.9?vec3(.85,.62,.18):vec3(.9,.92,.95);rough=.08;metal=1.;}
+ else if(m<8.5){alb=vec3(.75,.12,.1);rough=.3;}
+ else{alb=vec3(.1,.6,.55);rough=.5;}}
+vec3 aces(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
+void main(){
+ vec2 sp=uv;sp.x*=res.x/res.y;
+ vec3 target=vec3(0,1.6,-2.);
+ vec3 ro=target+dist*vec3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch));
+ vec3 fw=normalize(target-ro),rt=normalize(cross(fw,vec3(0,1,0))),up=cross(rt,fw);
+ vec3 rd=normalize(fw+sp.x*rt*.95+sp.y*up*.95);
+ vec3 sun=normalize(vec3(-.45,.8,.35));
+ vec3 col;float t=0.;vec2 hit=vec2(1e5,0);
+ for(int i=0;i<110;i++){vec3 p=ro+rd*t;vec2 h=scene(p);
+  if(h.x<.0015){hit=vec2(t,h.y);break;}t+=h.x*.85;if(t>90.)break;}
+ if(hit.x>80.){col=sky(rd,sun);}
+ else{
+  vec3 p=ro+rd*hit.x,n=calcN(p);
+  vec3 alb;float rough,metal;surf(hit.y,p,n,alb,rough,metal);
+  vec3 v=-rd,h=normalize(sun+v);
+  float ndl=max(dot(n,sun),0.),ndv=max(dot(n,v),.001),ndh=max(dot(n,h),0.);
+  float a=rough*rough,a2=a*a;
+  float D=a2/(3.14159*pow(ndh*ndh*(a2-1.)+1.,2.)+1e-5);
+  float k=(rough+1.)*(rough+1.)/8.;
+  float G=(ndv/(ndv*(1.-k)+k))*(ndl/(ndl*(1.-k)+k)+1e-5);
+  vec3 f0=mix(vec3(.04),alb,metal);
+  vec3 F=f0+(1.-f0)*pow(1.-max(dot(h,v),0.),5.);
+  vec3 spec=F*D*G/(4.*ndv*max(ndl,.001)+1e-4);
+  vec3 kd=(1.-F)*(1.-metal);
+  float sh=softShadow(p+n*.03,sun);
+  vec3 direct=(alb*kd/3.14159+spec)*vec3(1,.95,.88)*3.2*ndl*sh;
+  float hemi=n.y*.5+.5;
+  vec3 amb=alb*(vec3(.22,.28,.38)*hemi+vec3(.16,.13,.1)*(1.-hemi));
+  vec3 env=F*vec3(.22,.28,.38)*(1.-rough)*.6;
+  col=direct+amb+env;
+  if(hit.y>8.5)col+=vec3(0,.55,.45);
+  if(metal>.5){vec3 rp=p+n*.03,rr=reflect(rd,n);
+   col=mix(col,sky(rr,sun)*alb,.55);}
+  float fog=1.-exp(-.007*hit.x);
+  col=mix(col,vec3(.62,.72,.86),fog);}
+ col=pow(aces(col*1.15),vec3(1./2.2));
+ O=vec4(col,1.);}`;
+function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);
+ if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.log(gl.getShaderInfoLog(x));return x}
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));
+gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+const U=n=>gl.getUniformLocation(pr,n);
+let yaw=0,pitch=.12,dist=13.5,spin=true;
+function resize(){const d=Math.min(devicePixelRatio||1,1.6);
+ cv.width=innerWidth*d;cv.height=innerHeight*d;gl.viewport(0,0,cv.width,cv.height)}
+addEventListener('resize',resize);resize();
+const views={front:[0,.12,13.5],back:[Math.PI,.12,13.5],side:[Math.PI/2,.2,14],top:[0,1.25,16]};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
+ [yaw,pitch,dist]=views[b.dataset.v];spin=false;
+ document.getElementById('spin').classList.remove('active')});
+const spinBtn=document.getElementById('spin');
+spinBtn.onclick=()=>{spin=!spin;spinBtn.classList.toggle('active',spin)};
+let drag=null,pinch=0;
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;
+ yaw-=(e.clientX-drag[0])*.008;pitch+=(e.clientY-drag[1])*.006;
+ pitch=Math.max(-.1,Math.min(1.35,pitch));drag=[e.clientX,e.clientY];spin=false;
+ spinBtn.classList.remove('active')});
+cv.addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('touchmove',e=>{if(e.touches.length==2){
+ const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,
+  e.touches[0].clientY-e.touches[1].clientY);
+ if(pinch)dist=Math.max(6,Math.min(26,dist*pinch/d));pinch=d}},{passive:true});
+cv.addEventListener('touchend',()=>pinch=0);
+cv.addEventListener('wheel',e=>dist=Math.max(6,Math.min(26,dist+e.deltaY*.02)));
+let last=performance.now();
+function frame(now){const dt=(now-last)/1000;last=now;
+ if(spin)yaw+=dt*.25;
+ gl.uniform2f(U('res'),cv.width,cv.height);
+ gl.uniform1f(U('yaw'),yaw);gl.uniform1f(U('pitch'),pitch);
+ gl.uniform1f(U('dist'),dist);gl.uniform1f(U('time'),now/1000);
+ gl.drawArrays(gl.TRIANGLE_STRIP,0,4);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script></body></html>
