@@ -3,6 +3,7 @@ package com.xeno.realisticengine;
 import android.app.Activity;
 import android.opengl.GLSurfaceView;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.widget.FrameLayout;
 import android.widget.TextView;
@@ -47,16 +48,18 @@ public final class MainActivity extends Activity {
     void box(float x,float y,float z,float sx,float sy,float sz,float r,float gr,float b){android.opengl.Matrix.setIdentityM(model,0);android.opengl.Matrix.translateM(model,0,x,y,z);android.opengl.Matrix.scaleM(model,0,sx,sy,sz);android.opengl.Matrix.multiplyMM(tmp,0,world,0,model,0);android.opengl.Matrix.multiplyMM(mvp,0,camera,0,tmp,0);android.opengl.Matrix.multiplyMM(tmp,0,projection,0,mvp,0);GLES20.glUniformMatrix4fv(uMvp,1,false,tmp,0);GLES20.glUniform3f(uTint,r,gr,b);cube.position(0);GLES20.glVertexAttribPointer(pos,3,GLES20.GL_FLOAT,false,24,cube);GLES20.glEnableVertexAttribArray(pos);cube.position(3);GLES20.glVertexAttribPointer(color,3,GLES20.GL_FLOAT,false,24,cube);GLES20.glEnableVertexAttribArray(color);GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,36);}
     void ellipsoid(float x,float y,float z,float sx,float sy,float sz,float r,float gr,float b){android.opengl.Matrix.setIdentityM(model,0);android.opengl.Matrix.translateM(model,0,x,y,z);android.opengl.Matrix.scaleM(model,0,sx,sy,sz);android.opengl.Matrix.multiplyMM(tmp,0,world,0,model,0);android.opengl.Matrix.multiplyMM(mvp,0,camera,0,tmp,0);android.opengl.Matrix.multiplyMM(tmp,0,projection,0,mvp,0);GLES20.glUniformMatrix4fv(uMvp,1,false,tmp,0);GLES20.glUniform3f(uTint,r,gr,b);sphere.position(0);GLES20.glVertexAttribPointer(pos,3,GLES20.GL_FLOAT,false,24,sphere);GLES20.glEnableVertexAttribArray(pos);sphere.position(3);GLES20.glVertexAttribPointer(color,3,GLES20.GL_FLOAT,false,24,sphere);GLES20.glEnableVertexAttribArray(color);GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,sphere.limit()/6);}
     void car(float x,float z){box(x,.42f,z,1.25f,.32f,.58f,.08f,.22f,.82f);box(x,.82f,z-.08f,.67f,.34f,.48f,.12f,.62f,.94f);box(x,.88f,z-.08f,.52f,.23f,.4f,.45f,.78f,.94f);for(int s=-1;s<=1;s+=2){box(x-1.02f,.24f,z+s*.43f,.2f,.25f,.2f,.06f,.06f,.08f);box(x+1.02f,.24f,z+s*.43f,.2f,.25f,.2f,.06f,.06f,.08f);}}
-    void femaleCharacter(float x,float z,float outfitR,float outfitG,float outfitB,float hairR,float hairG,float hairB){
-      // Stylized articulated character proxy; separate outfit and hair colors.
-      ellipsoid(x,.98f,z,.24f,.46f,.19f,outfitR,outfitG,outfitB); // smooth torso mesh
-      ellipsoid(x,1.62f,z,.19f,.22f,.18f,.78f,.60f,.43f); // smooth head mesh
-      ellipsoid(x,1.79f,z-.02f,.23f,.16f,.22f,hairR,hairG,hairB); // hair volume mesh
-      box(x,.58f,z,.30f,.24f,.24f,outfitR,outfitG,outfitB); // skirt / lower outfit
-      box(x-.32f,1.02f,z,.10f,.40f,.11f,.78f,.60f,.43f); box(x+.32f,1.02f,z,.10f,.40f,.11f,.78f,.60f,.43f); // arms
-      box(x-.12f,.25f,z,.10f,.30f,.12f,.18f,.16f,.20f); box(x+.12f,.25f,z,.10f,.30f,.12f,.18f,.16f,.20f); // legs
-      box(x-.12f,.06f,z+.04f,.14f,.06f,.20f,.08f,.08f,.10f); box(x+.12f,.06f,z+.04f,.14f,.06f,.20f,.08f,.08f,.10f); // shoes
-      ellipsoid(x-.20f,1.58f,z-.02f,.08f,.22f,.20f,hairR,hairG,hairB); ellipsoid(x+.20f,1.58f,z-.02f,.08f,.22f,.20f,hairR,hairG,hairB); // side hair meshes
+    void femaleCharacter(float x,float z,float outfitR,float outfitG,float outfitB,float hairR,float hairG,float hairB,float phase){
+      // Animated stylized proxy: subtle idle sway and alternating step pose.
+      float sway=(float)Math.sin(phase)*.045f, step=(float)Math.sin(phase*1.7f)*.07f;
+      float cx=x+sway;
+      ellipsoid(cx,.98f,z,.24f,.46f,.19f,outfitR,outfitG,outfitB);
+      ellipsoid(cx,1.62f,z,.19f,.22f,.18f,.78f,.60f,.43f);
+      ellipsoid(cx,1.79f,z-.02f,.23f,.16f,.22f,hairR,hairG,hairB);
+      box(cx,.58f,z,.30f,.24f,.24f,outfitR,outfitG,outfitB);
+      box(cx-.32f,1.02f,z+step,.10f,.40f,.11f,.78f,.60f,.43f); box(cx+.32f,1.02f,z-step,.10f,.40f,.11f,.78f,.60f,.43f);
+      box(cx-.12f,.25f,z+step,.10f,.30f,.12f,.18f,.16f,.20f); box(cx+.12f,.25f,z-step,.10f,.30f,.12f,.18f,.16f,.20f);
+      box(cx-.12f,.06f,z+step+.04f,.14f,.06f,.20f,.08f,.08f,.10f); box(cx+.12f,.06f,z-step+.04f,.14f,.06f,.20f,.08f,.08f,.10f);
+      ellipsoid(cx-.20f,1.58f,z-.02f,.08f,.22f,.20f,hairR,hairG,hairB); ellipsoid(cx+.20f,1.58f,z-.02f,.08f,.22f,.20f,hairR,hairG,hairB);
     }
     public void onDrawFrame(GL10 g){GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT|GLES20.GL_DEPTH_BUFFER_BIT);android.opengl.Matrix.setLookAtM(camera,0,0,5.5f,13,0,0,0,0,1,0);android.opengl.Matrix.setIdentityM(world,0);android.opengl.Matrix.rotateM(world,0,yaw,0,1,0);android.opengl.Matrix.rotateM(world,0,pitch,1,0,0);GLES20.glUseProgram(program);
       // terrain base, road, sidewalks and road markings
@@ -67,7 +70,7 @@ public final class MainActivity extends Activity {
       // park trees
       for(int z=-10;z<=10;z+=5){box(-9,.65f,z,.18f,.65f,.18f,.34f,.2f,.1f);box(-9,1.55f,z,.8f,.85f,.8f,.12f,.48f,.2f);box(9,.65f,z,.18f,.65f,.18f,.34f,.2f,.1f);box(9,1.55f,z,.8f,.85f,.8f,.12f,.48f,.2f);}
       // stylized sports car and standing player character
-      car(-.2f,3.5f);femaleCharacter(3.8f,2.6f,.85f,.25f,.45f,.12f,.08f,.06f);femaleCharacter(4.8f,2.6f,.20f,.55f,.85f,.30f,.18f,.10f);
+      car(-.2f,3.5f);float anim=(float)(SystemClock.uptimeMillis()*.0012);femaleCharacter(3.8f,2.6f,.85f,.25f,.45f,.12f,.08f,.06f,anim);femaleCharacter(4.8f,2.6f,.20f,.55f,.85f,.30f,.18f,.10f,anim+1.4f);
     }
   }
 }
