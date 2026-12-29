@@ -1,0 +1,45 @@
+{
+  "format": "xeno-world",
+  "version": 1,
+  "name": "XENO City Showcase",
+  "units": "meters",
+  "environment": {
+    "skyColor": [0.48, 0.68, 0.83],
+    "ambientColor": [0.32, 0.38, 0.46],
+    "sunColor": [1.0, 0.92, 0.78],
+    "sunDirection": [-0.4, -0.8, -0.35],
+    "sunIntensity": 1.0,
+    "fog": false
+  },
+  "terrain": { "type": "procedural-flat", "size": [36, 36], "baseColor": [0.22, 0.42, 0.20] },
+  "road": { "width": 4.8, "length": 36, "color": [0.16, 0.17, 0.19], "markings": "yellow-dashed", "sidewalkColor": [0.68, 0.68, 0.62] },
+  "materials": {
+    "road_asphalt": { "baseColor": [0.16, 0.17, 0.19], "roughness": 0.92, "metallic": 0.0 },
+    "grass": { "baseColor": [0.22, 0.42, 0.20], "roughness": 1.0, "metallic": 0.0 },
+    "concrete": { "baseColor": [0.58, 0.62, 0.68], "roughness": 0.85, "metallic": 0.0 },
+    "glass_blue": { "baseColor": [0.22, 0.62, 0.78], "roughness": 0.18, "metallic": 0.15 },
+    "sports_car_blue": { "baseColor": [0.08, 0.22, 0.82], "roughness": 0.25, "metallic": 0.55 },
+    "tree_leaf": { "baseColor": [0.12, 0.48, 0.20], "roughness": 0.95, "metallic": 0.0 },
+    "character_shirt": { "baseColor": [0.08, 0.34, 0.72], "roughness": 0.8, "metallic": 0.0 },
+    "character_skin": { "baseColor": [0.72, 0.52, 0.32], "roughness": 0.72, "metallic": 0.0 }
+  },
+  "entities": [
+    { "type": "procedural-building-set", "count": 12, "style": "city-block-low-poly" },
+    { "type": "procedural-tree-set", "count": 10 },
+    { "type": "procedural-vehicle", "name": "BlueSportsCar", "model": "box-mesh-placeholder", "color": [0.08, 0.22, 0.82] },
+    { "type": "procedural-humanoid", "name": "PlayerCharacter", "model": "low-poly-placeholder", "color": [0.08, 0.34, 0.72] }
+  ],
+  "renderFeatures": {
+    "api": "OpenGL ES 2.0",
+    "perspectiveCamera": true,
+    "depthBuffer": true,
+    "touchOrbit": true,
+    "basicVertexColorShading": true,
+    "pbrTextures": false,
+    "normalMaps": false,
+    "dynamicShadows": false,
+    "reflectionProbes": false,
+    "skeletalAnimation": false
+  },
+  "note": "Prototype scene manifest. Current Android demo geometry is procedural placeholder art, not imported production 3D assets or photorealistic PBR."
+}
