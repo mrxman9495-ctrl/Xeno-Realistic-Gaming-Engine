@@ -30,7 +30,7 @@ public final class TextureMaterial {
         "void main(){ vec4 p=uModel*vec4(aPosition,1.0); vPos=p.xyz;" +
         "vNormal=mat3(uModel)*aNormal; vUv=aUv; gl_Position=uMvp*vec4(aPosition,1.0); }";
     private static final String FRAGMENT =
-        "precision mediump float; varying vec2 vUv; varying vec3 vNormal; varying vec3 vPos;" +
+        "#extension GL_OES_standard_derivatives : enable\\nprecision mediump float; varying vec2 vUv; varying vec3 vNormal; varying vec3 vPos;" +
         "uniform sampler2D uDiffuse; uniform sampler2D uNormalMap;" +
         "uniform bool uHasDiffuse; uniform bool uHasNormal;" +
         "uniform vec3 uLightDir; uniform float uAmbient; uniform float uShadow;" +
