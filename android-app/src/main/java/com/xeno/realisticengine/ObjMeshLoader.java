@@ -56,9 +56,9 @@ public final class ObjMeshLoader {
                 } else if ("f".equals(t[0]) && t.length >= 4) {
                     // Fan triangulation: polygon 0,1,2 then 0,2,3 etc.
                     for (int i = 1; i < t.length - 2; i++) {
-                        appendVertex(t[1], positions, uvs, normals, out);
-                        appendVertex(t[i + 1], positions, uvs, normals, out);
-                        appendVertex(t[i + 2], positions, uvs, normals, out);
+                        hasUv |= hasUvIndex(t[1]); hasNormals |= hasNormalIndex(t[1]);\n                        appendVertex(t[1], positions, uvs, normals, out);
+                        hasUv |= hasUvIndex(t[i + 1]); hasNormals |= hasNormalIndex(t[i + 1]);\n                        appendVertex(t[i + 1], positions, uvs, normals, out);
+                        hasUv |= hasUvIndex(t[i + 2]); hasNormals |= hasNormalIndex(t[i + 2]);\n                        appendVertex(t[i + 2], positions, uvs, normals, out);
                     }
                 }
             }
@@ -79,7 +79,7 @@ public final class ObjMeshLoader {
         for (float v : norm) out.add(v);
     }
 
-    private static int index(String raw, int size) throws IOException {
+    private static boolean hasUvIndex(String token) { String[] ids=token.split("/",-1); return ids.length>1 && !ids[1].isEmpty(); }\n    private static boolean hasNormalIndex(String token) { String[] ids=token.split("/",-1); return ids.length>2 && !ids[2].isEmpty(); }\n\n    private static int index(String raw, int size) throws IOException {
         try {
             int i = Integer.parseInt(raw);
             int resolved = i > 0 ? i - 1 : size + i;
