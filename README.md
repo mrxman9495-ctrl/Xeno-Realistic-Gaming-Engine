@@ -2,25 +2,47 @@
 
 By **XENO Technology**.
 
-This repository is reserved for a future game engine project: the XENO Realistic Gaming Engine.
+A game engine built step by step, with a long-term goal of powering
+original games such as CUMILLA CITY.
 
-## Status
+- **Engine core: C++** (rendering, physics, input, scene, math) - ships in games.
+- **Tools/editor: Java** (`editor-java/`) - runs on PC, launches/talks to the C++ core.
 
-Planning stage only. There is no engine code in this repository yet, and nothing here is a working or downloadable engine.
+## Status: v0.1 prototype
 
-## Vision
+First code. Small C++ core: math (Vec3/Mat4/Color), entity/scene,
+input state stub, physics stub (gravity + ground bounce), PBR-shaped
+lighting math (Lambert + specular + Fresnel, ACES tonemap, sRGB), a
+CPU software renderer that draws spheres to a PPM image, and a
+fixed-timestep engine loop with a window stub. Java editor is a
+console stub (scene model + launching the C++ demo).
 
-A realistic gaming engine built step by step, with a long-term goal of powering original games such as CUMILLA CITY.
+**Honest note:** this is a prototype, not photorealistic, not a
+playable game, no GPU/window/Android build yet. A GTA-level engine
+takes years. Current games continue on existing engines while this
+grows slowly. See `docs/ARCHITECTURE.md` and
+`docs/REALISTIC-LIGHTING-PLAN.md`.
 
-Areas a real engine needs, to be built over time:
+## Build the C++ demo
 
-- Graphics rendering
-- Physics
-- Sound
-- Input and controls
-- Scene and asset tools
-- Android export
+```sh
+cmake -B build
+cmake --build build
+./build/xeno_engine_demo   # writes xeno_v01_frame.ppm
+```
 
-## Note
+Or without CMake: `g++ -std=c++17 -O2 -Iinclude src/main.cpp -o xeno_engine_demo`
 
-Building a realistic engine from scratch takes a long time. Current games continue on existing engines while this project grows slowly.
+## Run the Java editor stub
+
+```sh
+javac -d editor-java/out $(find editor-java/src -name "*.java")
+java -cp editor-java/out com.xeno.editor.Main ./build/xeno_engine_demo
+```
+
+## Areas still to build over time
+
+- GPU rendering (Vulkan/OpenGL ES), textures, shadows, GI
+- Real rigid-body physics, animation, sound
+- Scene file format shared by editor and engine
+- Java editor GUI, asset tools, Android export

@@ -1,0 +1,4 @@
+build/
+*.ppm
+editor-java/out/
+*.class

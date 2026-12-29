@@ -1,0 +1,21 @@
+name: Build
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build C++ engine core
+        run: |
+          cmake -B build
+          cmake --build build
+          ./build/xeno_engine_demo
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build Java editor
+        run: |
+          javac -d editor-java/out $(find editor-java/src -name "*.java")
+          java -cp editor-java/out com.xeno.editor.Main ./build/xeno_engine_demo
