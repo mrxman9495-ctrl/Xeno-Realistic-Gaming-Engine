@@ -1,0 +1,11 @@
+XENO Realistic Gaming Engine
+Copyright XENO Technology
+
+This product is built on Open 3D Engine (O3DE), developed by the
+Open 3D Foundation and contributors, used under the Apache License,
+Version 2.0. Upstream: https://github.com/o3de/o3de
+Fork: https://github.com/mrxman9495-ctrl/o3de
+
+See THIRD_PARTY_NOTICES.md and docs/O3DE-BASE.md. Upstream license
+and attribution notices are retained in the fork and must accompany
+any distribution.

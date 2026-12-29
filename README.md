@@ -46,3 +46,17 @@ java -cp editor-java/out com.xeno.editor.Main scenes/demo.xscene ./build/xeno_en
 - GPU rendering (Vulkan/OpenGL ES), textures, shadows, GI
 - Real rigid-body physics, animation, sound
 - Java editor GUI, asset tools, Android export
+
+## Realistic base: O3DE (2026-12-29)
+
+XENO Engine's realistic path is now built **on Open 3D Engine
+(O3DE)** by the Open 3D Foundation — not original XENO code — used
+under **Apache License 2.0** (MIT also offered upstream). Fork with
+all upstream notices intact:
+https://github.com/mrxman9495-ctrl/o3de
+
+See `docs/O3DE-BASE.md`, `NOTICE`, `THIRD_PARTY_NOTICES.md`, and
+`scripts/setup-o3de.ps1` / `scripts/setup-o3de.sh`. Honest limit:
+O3DE editor/build needs a PC (16 GB RAM, DX12/Vulkan GPU, 40–100+ GB
+disk); it does not run on a phone. The v0.1/v0.2 prototype above is
+kept for reference only.
