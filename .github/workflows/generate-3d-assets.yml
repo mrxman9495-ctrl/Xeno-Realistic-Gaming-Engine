@@ -1,0 +1,21 @@
+name: Generate XENO 3D GLB Assets
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/generate_xeno_assets.py'
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: sudo apt-get update && sudo apt-get install -y blender
+      - name: Generate procedural GLB assets
+        run: blender -b --python tools/generate_xeno_assets.py
+      - name: Upload GLB asset pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: XENO-Realistic-3D-GLB-Assets
+          path: android-app/src/main/assets/models/*.glb
+          if-no-files-found: error
