@@ -9,7 +9,7 @@ jobs:
         run: |
           cmake -B build
           cmake --build build
-          ./build/xeno_engine_demo
+          ./build/xeno_engine_demo scenes/demo.xscene
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -18,4 +18,4 @@ jobs:
       - name: Build Java editor
         run: |
           javac -d editor-java/out $(find editor-java/src -name "*.java")
-          java -cp editor-java/out com.xeno.editor.Main ./build/xeno_engine_demo
+          java -cp editor-java/out com.xeno.editor.Main scenes/demo.xscene ./build/xeno_engine_demo scenes/demo.xscene

@@ -1,5 +1,5 @@
 #pragma once
-// Entity / scene core (C++). Simple list for v0.1; a real ECS comes later.
+// Entity / scene core (C++). Simple list for v0.2; a real ECS comes later.
 #include <string>
 #include <vector>
 #include "xeno/Math.h"
@@ -17,6 +17,7 @@ struct Material {
     Color albedo{0.8f, 0.8f, 0.8f};  // base color, linear
     float roughness = 0.6f;           // 0 = mirror smooth, 1 = fully rough (PBR)
     float metallic = 0.0f;            // 0 = dielectric, 1 = metal (PBR)
+    Color emissive{0, 0, 0};          // self-glow color, linear HDR
 };
 
 struct Entity {
@@ -24,7 +25,7 @@ struct Entity {
     std::string name;
     Transform transform;
     Material material;
-    float radius = 0.5f;              // sphere radius for the v0.1 demo renderer
+    float radius = 0.5f;              // sphere radius for the demo renderer
     Vec3 velocity{0, 0, 0};
     bool useGravity = false;
     bool isStatic = false;

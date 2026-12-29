@@ -3,33 +3,35 @@ package com.xeno.editor;
 import java.nio.file.Path;
 
 /**
- * XENO Editor v0.1 (Java). Console stub for now: lists a demo scene and
- * can launch the C++ engine demo. A real GUI (JavaFX/Swing viewport,
- * hierarchy panel, inspector) comes after the scene file format exists.
+ * XENO Editor v0.2 (Java). Console stub: reads a .xscene scene file
+ * (same format as the C++ core), lists its entities, and can launch
+ * the C++ engine demo on that scene. GUI comes later.
  *
  * Run:  javac -d editor-java/out $(find editor-java/src -name "*.java")
- *       java -cp editor-java/out com.xeno.editor.Main [path-to-xeno_engine_demo]
+ *       java -cp editor-java/out com.xeno.editor.Main [scene.xscene] [xeno_engine_demo]
  */
 public class Main {
 
     public static void main(String[] args) {
-        System.out.println("XENO Editor v0.1 (Java tools layer) - prototype");
+        System.out.println("XENO Editor v0.2 (Java tools layer) - prototype");
+        Path scenePath = args.length > 0 ? Path.of(args[0]) : Path.of("scenes/demo.xscene");
 
-        SceneModel scene = new SceneModel();
-        scene.add("RedBall", -1.4, 3.2, 0);
-        scene.add("GoldBall", 0.0, 4.2, -0.4);
-        scene.add("BlueBall", 1.5, 2.6, 0.2);
-
-        System.out.println("Scene entities:");
-        for (SceneModel.Entity e : scene.entities()) {
-            System.out.println("  " + e);
+        try {
+            SceneLoader.LoadedScene scene = SceneLoader.load(scenePath);
+            System.out.println("Scene '" + scene.name + "' from " + scenePath
+                    + " (fov=" + scene.fovDegrees + ")");
+            for (SceneModel.Entity e : scene.entities) {
+                System.out.println("  " + e);
+            }
+        } catch (Exception e) {
+            System.out.println("[Editor] could not read scene: " + e.getMessage());
         }
 
-        if (args.length > 0) {
-            int code = new EngineBridge(Path.of(args[0])).runDemo();
+        if (args.length > 1) {
+            int code = new EngineBridge(Path.of(args[1])).runDemo(scenePath);
             System.out.println("[Editor] engine exited with code " + code);
         } else {
-            System.out.println("[Editor] no engine binary given; pass its path to run the C++ demo.");
+            System.out.println("[Editor] pass the engine binary path as 2nd arg to run the C++ demo.");
         }
     }
 }

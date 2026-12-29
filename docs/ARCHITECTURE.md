@@ -21,16 +21,18 @@ editor-java/    Java editor/tools (SceneModel, EngineBridge, Main)
 docs/           plans (this file, REALISTIC-LIGHTING-PLAN.md)
 ```
 
-## Honest status (v0.1)
+## Honest status (v0.2)
 
-Prototype only. CPU software renderer drawing spheres to a PPM file,
-gravity+ground physics stub, input state stub, window stub, console
-Java editor stub. No GPU, no window, no Android build, no textures,
-no sound, no playable game. Not photorealistic.
+Prototype only. .xscene scene format shared by editor+core; CPU
+software PBR renderer (shadows, reflections, AA) drawing spheres to
+a PPM file; GPU backend interface + shaders are stubs; gravity+ground
+physics stub, input/window stubs, console Java editor that reads
+scenes. No real GPU, window, Android build, textures, sound, or
+playable game. Not photorealistic.
 
 ## Roadmap order (realistic, step by step)
 
-1. Scene file format shared by Java editor and C++ core.
+1. ~~Scene file format~~ done in v0.2 (.xscene).
 2. Real window + GPU renderer (Vulkan on Android, OpenGL ES fallback):
    meshes, textures, PBR shaders.
 3. Shadow maps, HDR sky, post-processing (tonemap already in core).

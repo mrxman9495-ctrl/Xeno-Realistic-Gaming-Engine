@@ -1,5 +1,5 @@
 #pragma once
-// Realistic-lighting foundation (C++), v0.1.
+// Realistic-lighting foundation (C++), v0.2.
 // What is real here: physically-based-ish terms - Lambert diffuse,
 // Blinn-Phong specular shaped by roughness, Fresnel, ACES filmic
 // tonemapping and sRGB output. That is the correct *shape* of a
@@ -20,7 +20,8 @@ struct DirectionalLight {          // the sun
 };
 
 inline Color shade(const Material& mat, const Vec3& normal, const Vec3& viewDir,
-                   const DirectionalLight& sun, const Color& ambientSky) {
+                   const DirectionalLight& sun, const Color& ambientSky,
+                   float shadowFactor = 1.0f) {  // 1 = lit, 0 = in shadow (v0.2)
     Vec3 n = normal.normalized();
     Vec3 l = (sun.direction * -1.0f).normalized();  // toward the sun
     Vec3 v = viewDir.normalized();
@@ -37,9 +38,9 @@ inline Color shade(const Material& mat, const Vec3& normal, const Vec3& viewDir,
     float fresnel = f0 + (1.0f - f0) * std::pow(1.0f - clampf(n.dot(v), 0.0f, 1.0f), 5.0f);
     Color specular = mat.albedo * (spec * fresnel) + Color{spec, spec, spec} * (fresnel * (1.0f - mat.metallic));
 
-    Color direct = (diffuse + specular) * sun.color * sun.intensity;
+    Color direct = (diffuse + specular) * sun.color * (sun.intensity * shadowFactor);
     Color ambient = mat.albedo * ambientSky;  // cheap sky ambient until real GI exists
-    return direct + ambient;
+    return direct + ambient + mat.emissive;
 }
 
 // ACES filmic tonemap: HDR linear -> display range, film-like highlight rolloff.

@@ -6,8 +6,7 @@ import java.util.List;
 /**
  * Editor-side scene model (Java tools/editor layer).
  * Mirrors the C++ core's Entity/Scene for editing only; the game itself
- * always runs in the C++ engine. Saving/loading a scene file format is
- * the next step so editor and engine share one format.
+ * always runs in the C++ engine. v0.2: SceneLoader reads the shared .xscene format.
  */
 public class SceneModel {
 
@@ -18,6 +17,8 @@ public class SceneModel {
         public double radius = 0.5;
         public double roughness = 0.6;
         public double metallic = 0.0;
+        public double[] albedo;
+        public boolean gravity;
 
         public Entity(int id, String name, double x, double y, double z) {
             this.id = id;
@@ -31,7 +32,7 @@ public class SceneModel {
         public String toString() {
             return "#" + id + " " + name + " pos=(" + x + ", " + y + ", " + z + ")"
                     + " radius=" + radius + " roughness=" + roughness
-                    + " metallic=" + metallic;
+                    + " metallic=" + metallic + " gravity=" + gravity;
         }
     }
 
