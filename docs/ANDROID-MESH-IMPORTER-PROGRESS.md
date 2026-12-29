@@ -2,6 +2,7 @@
 
 ## Added
 - Procedural UV-sphere triangle mesh generation in the demo renderer, used for smoother character head, torso and hair volumes instead of all-cube shapes.
+- Both character proxies now have subtle continuous idle sway and alternating step/limb motion, driven by Android uptime.
 - `ObjMeshLoader.java`: Java OBJ importer foundation supporting position (`v`), UV (`vt`), normals (`vn`), polygon fan triangulation, and positive/negative face indices. Interleaved vertex format is position 3 + UV 2 + normal 3 floats.
 
 ## Not yet connected / not yet implemented
