@@ -141,7 +141,7 @@ public final class FilamentEngineView extends SurfaceView implements UiHelper.Re
         Choreographer.getInstance().postFrameCallback(this);
     }
 
-    public void shutdown() {
+    public void pauseRendering() {\n        Choreographer.getInstance().removeFrameCallback(this);\n    }\n\n    public void resumeRendering() {\n        if (ready) Choreographer.getInstance().postFrameCallback(this);\n    }\n\n    public void shutdown() {
         ready = false;
         Choreographer.getInstance().removeFrameCallback(this);
         uiHelper.detach();
